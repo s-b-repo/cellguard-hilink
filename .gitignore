@@ -1,0 +1,21 @@
+# Local runtime databases & caches
+cellguard.db
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Raw modem probe dumps & proprietary Huawei WebUI files (never commit!)
+probe_out/
+webui_dump/
+webui_clean/
+*hilink_probe_report.json
+
+# OS / editor artifacts
+.DS_Store
+*.swp
+*~

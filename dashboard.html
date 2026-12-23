@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CellGuard Cyber Operations Center</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0f15;
+    --panel: #121822;
+    --panel-2: #17202d;
+    --line: #253143;
+    --text: #e7eef8;
+    --muted: #8fa0b5;
+    --cyan: #39c5cf;
+    --blue: #58a6ff;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --green: #3fb950;
+    --yellow: #e3b341;
+    --orange: #f0883e;
+    --white: #d0d7de;
+    --teal: #2dd4bf;
+    --pink: #f472b6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 13.5px/1.48 system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 14px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    background: linear-gradient(135deg, #121a26, #0f141d);
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
+  }
+  .brand h1 { margin: 0; font-size: 19px; letter-spacing: .01em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand .sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, .btn {
+    cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+    padding: 7px 11px; border-radius: 8px; font: 600 12.5px/1 system-ui, sans-serif; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px; transition: border-color .15s, background .15s;
+  }
+  button:hover, .btn:hover { border-color: var(--cyan); background: #1c2838; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .btn-blue { border-color: rgba(88,166,255,.45); }
+  .btn-red { border-color: rgba(248,81,73,.45); }
+  .btn-purple { border-color: rgba(188,140,255,.45); }
+  .btn-green { border-color: rgba(63,185,80,.45); }
+
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 4px; margin-bottom: 12px;
+  }
+  .tab {
+    white-space: nowrap; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--muted); font-weight: 600; font-size: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .tab.active { color: var(--text); background: var(--panel-2); border-color: currentColor; }
+  .t-overview.active { border-color: var(--cyan); }
+  .t-blue.active { border-color: var(--blue); }
+  .t-red.active { border-color: var(--red); }
+  .t-purple.active { border-color: var(--purple); }
+  .t-green.active { border-color: var(--green); }
+  .t-yellow.active { border-color: var(--yellow); }
+  .t-orange.active { border-color: var(--orange); }
+  .t-white.active { border-color: var(--white); }
+  .t-sms.active { border-color: var(--teal); }
+  .t-sim.active { border-color: var(--pink); }
+
+  .sms-card {
+    background: #0d131c; border: 1px solid #1e2a3a; border-left: 3px solid var(--teal);
+    border-radius: 9px; padding: 11px 13px; margin-bottom: 10px;
+  }
+  .sms-card.unread { border-left-color: var(--blue); background: #101928; }
+  .sms-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 12px; }
+  .sms-body { font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; padding: 6px 0; }
+  .sms-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11.5px; color: var(--muted); }
+  .diag-box {
+    background: rgba(244,114,182,.09); border: 1px solid rgba(244,114,182,.35);
+    border-radius: 9px; padding: 10px 13px; margin-bottom: 12px; font-size: 13px;
+  }
+  .tier-card { border-left: 3px solid var(--pink); }
+  .tier-card ul { margin: 6px 0 8px 18px; padding: 0; }
+  .tier-card li { margin: 3px 0; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .banner {
+    background: rgba(227,179,65,.10); border: 1px solid rgba(227,179,65,.38); color: #f2cc60;
+    padding: 9px 12px; border-radius: 9px; margin-bottom: 12px; font-size: 12.5px;
+  }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px;
+    border-top: 3px solid var(--line);
+  }
+  .kpi .lbl { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; }
+  .kpi .val { font-size: 20px; font-weight: 700; margin-top: 4px; font-family: ui-monospace, monospace; }
+  .kpi .hint { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px;
+    margin-bottom: 12px;
+  }
+  .grid-2 .card, .grid-3 .card { margin-bottom: 0; }
+  .card h2 {
+    margin: 0 0 10px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .kv { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid #1d2633; }
+  .kv:last-child { border-bottom: 0; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-family: ui-monospace, monospace; text-align: right; word-break: break-word; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #1d2633; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; }
+
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: #1f2937; color: var(--text); letter-spacing: .02em;
+  }
+  .sev-HIGH, .st-FAIL { color: var(--red); }
+  .sev-MEDIUM, .st-LIMITATION { color: var(--yellow); }
+  .sev-LOW { color: var(--orange); }
+  .sev-INFO, .st-PASS { color: var(--green); }
+  .pill-HIGH { background: rgba(248,81,73,.16); color: var(--red); }
+  .pill-MEDIUM { background: rgba(227,179,65,.16); color: var(--yellow); }
+  .pill-LOW { background: rgba(240,136,62,.16); color: var(--orange); }
+  .pill-INFO { background: rgba(88,166,255,.16); color: var(--blue); }
+  .pill-PASS { background: rgba(63,185,80,.16); color: var(--green); }
+  .pill-FAIL { background: rgba(248,81,73,.16); color: var(--red); }
+
+  .chart-box { background: #0d131c; border: 1px solid #1e2a3a; border-radius: 8px; padding: 8px; }
+  .chart-svg { width: 100%; height: 155px; display: block; }
+  .chart-legend { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 4px; font-family: ui-monospace, monospace; }
+
+  .vector-card { border-left: 3px solid var(--yellow); }
+  .vector-card ul { margin: 6px 0 8px 18px; padding: 0; }
+  .vector-card li { margin: 3px 0; }
+
+  input[type="text"], select {
+    background: #0d131c; border: 1px solid var(--line); color: var(--text);
+    padding: 6px 9px; border-radius: 7px; font: 12.5px system-ui, sans-serif;
+  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .mono { font-family: ui-monospace, monospace; font-size: 12px; }
+  .muted { color: var(--muted); }
+  .toast {
+    position: fixed; right: 16px; bottom: 16px; background: #182334; border: 1px solid var(--cyan);
+    color: var(--text); padding: 10px 14px; border-radius: 9px; font-size: 12.5px; display: none; z-index: 99;
+    max-width: 380px; box-shadow: 0 8px 24px rgba(0,0,0,.45);
+  }
+  .ep-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 220px; overflow-y: auto; }
+  .ep-chip { background: #0d131c; border: 1px solid #223044; padding: 3px 7px; border-radius: 6px; font-family: ui-monospace, monospace; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>CellGuard Cyber Operations Center <span class="pill" id="hdr-device">loading...</span> <span class="pill" id="hdr-grade">Grade -</span></h1>
+      <div class="sub">Read-only Huawei HiLink Telemetry &middot; Multi-Team Cyber Defense Suite &middot; <span id="hdr-meta">connecting...</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn-blue" id="btn-scan" onclick="triggerScan()">Scan Towers (PLMN)</button>
+      <button class="btn-red" onclick="triggerAudit()">Run Passive Audit</button>
+      <a class="btn btn-green" href="/api/export/evidence">Evidence Bundle (SHA-256)</a>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tab-bar">
+    <button class="tab t-overview active" data-tab="overview"><span class="dot" style="background:var(--cyan)"></span>Overview &amp; RF</button>
+    <button class="tab t-sms" data-tab="sms"><span class="dot" style="background:var(--teal)"></span>SMS · Inbox <span class="pill" id="tab-sms-badge" style="padding:1px 6px;font-size:10px">0</span></button>
+    <button class="tab t-sim" data-tab="sim"><span class="dot" style="background:var(--pink)"></span>SIM · UICC Lab</button>
+    <button class="tab t-blue" data-tab="blue"><span class="dot" style="background:var(--blue)"></span>Blue · SOC</button>
+    <button class="tab t-red" data-tab="red"><span class="dot" style="background:var(--red)"></span>Red · Posture</button>
+    <button class="tab t-purple" data-tab="purple"><span class="dot" style="background:var(--purple)"></span>Purple · Validation</button>
+    <button class="tab t-green" data-tab="green"><span class="dot" style="background:var(--green)"></span>Green · DevSecOps</button>
+    <button class="tab t-yellow" data-tab="yellow"><span class="dot" style="background:var(--yellow)"></span>Yellow · Threat Model</button>
+    <button class="tab t-orange" data-tab="orange"><span class="dot" style="background:var(--orange)"></span>Orange · Playbooks &amp; CTI</button>
+    <button class="tab t-white" data-tab="white"><span class="dot" style="background:var(--white)"></span>White · DFIR &amp; Gov</button>
+  </nav>
+
+  <div class="banner">
+    <strong>Scope &amp; Type 0 SMS Honesty Notice:</strong> Strictly read-only defensive monitoring of your local Huawei dongle (<code>192.168.8.1</code>) with PII (IMEI/IMSI/ICCID/Serial/MAC) redacted. Standard Huawei HiLink firmware acknowledges &amp; discards Type 0 SMS internally per 3GPP TS 23.040 without exposing PDUs over HTTP; Qualcomm <code>DIAG</code> or passive SDR hardware is required for raw L3 / silent-SMS capture.
+  </div>
+
+  <!-- OVERVIEW & RF -->
+  <section class="view active" id="view-overview">
+    <div class="kpi-row">
+      <div class="kpi" style="border-top-color:var(--cyan)"><div class="lbl">Radio Mode</div><div class="val" id="kpi-mode">-</div><div class="hint" id="kpi-support">-</div></div>
+      <div class="kpi" style="border-top-color:var(--blue)"><div class="lbl">Open Alerts (Blue)</div><div class="val" id="kpi-alerts">0</div><div class="hint" id="kpi-alerts-hint">SOC queue</div></div>
+      <div class="kpi" style="border-top-color:var(--red)"><div class="lbl">Hardening (Red)</div><div class="val" id="kpi-score">-</div><div class="hint" id="kpi-score-hint">passive posture</div></div>
+      <div class="kpi" style="border-top-color:var(--purple)"><div class="lbl">Rules Verified (Purple)</div><div class="val" id="kpi-purple">0/12</div><div class="hint">synthetic tests</div></div>
+      <div class="kpi" style="border-top-color:var(--green)"><div class="lbl">Nearby PLMNs (RF)</div><div class="val" id="kpi-plmns">0</div><div class="hint" id="kpi-latency">latency -</div></div>
+      <div class="kpi" style="border-top-color:var(--white)"><div class="lbl">Privacy (White)</div><div class="val" id="kpi-pii">REDACTED</div><div class="hint">IMEI/IMSI/ICCID masked</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Live RSCP &amp; Ec/Io Telemetry <span class="mono muted" id="chart-rscp-now">-</span></h2>
+        <div class="chart-box">
+          <svg class="chart-svg" id="svg-rscp" viewBox="0 0 520 155" preserveAspectRatio="none"></svg>
+          <div class="chart-legend"><span style="color:var(--cyan)">&#9632; RSCP (dBm)</span><span style="color:var(--orange)">&#9632; Ec/Io (dB)</span><span id="chart-rscp-pts">0 samples</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>API Poll Latency &amp; Signal Bars <span class="mono muted" id="chart-lat-now">-</span></h2>
+        <div class="chart-box">
+          <svg class="chart-svg" id="svg-lat" viewBox="0 0 520 155" preserveAspectRatio="none"></svg>
+          <div class="chart-legend"><span style="color:var(--green)">&#9632; Poll Latency (ms)</span><span style="color:var(--blue)">&#9632; Signal Icon (0-5)</span><span id="chart-lat-pts">0 samples</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card"><h2>Modem Identity</h2><div id="ov-modem"></div></div>
+      <div class="card"><h2>Hidden Cell &amp; Signal Fields</h2><div id="ov-cell"></div></div>
+      <div class="card"><h2>Security &amp; SMS Snapshot</h2><div id="ov-sec"></div></div>
+    </div>
+
+    <div class="card">
+      <h2>Nearby Cell Networks (CTI-Enriched PLMN Scan) <span class="mono muted" id="scan-state">idle</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>PLMN</th><th>Modem Name</th><th>CTI Carrier</th><th>Country</th><th>RAT</th><th>State</th><th>Intel Notes</th></tr></thead>
+          <tbody id="ov-plmns"><tr><td colspan="7" class="muted">No PLMN scan recorded yet. Click "Scan Towers (PLMN)" above (~25s).</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SMS INBOX -->
+  <section class="view" id="view-sms">
+    <div class="kpi-row">
+      <div class="kpi" style="border-top-color:var(--teal)"><div class="lbl">Local Inbox / Unread</div><div class="val" id="sms-kpi-local">-</div><div class="hint" id="sms-kpi-local-cap">modem flash</div></div>
+      <div class="kpi" style="border-top-color:var(--pink)"><div class="lbl">SIM Inbox / Unread</div><div class="val" id="sms-kpi-sim">-</div><div class="hint" id="sms-kpi-sim-cap">EF_SMS slots</div></div>
+      <div class="kpi" style="border-top-color:var(--blue)"><div class="lbl">SMSC Carrier</div><div class="val" id="sms-kpi-smsc" style="font-size:14px">-</div><div class="hint" id="sms-kpi-validity">EF_SMSP</div></div>
+      <div class="kpi" style="border-top-color:var(--yellow)"><div class="lbl">Read-Only Mode</div><div class="val" style="font-size:16px">NO MUTATION</div><div class="hint">Leaves unread flags untouched</div></div>
+    </div>
+    <div class="card">
+      <h2>SMS Reader (Local Modem Flash + SIM EF_SMS)
+        <button class="btn-blue" id="btn-sms-refresh" onclick="refreshSmsLive()">Refresh SMS from Modem</button>
+      </h2>
+      <div class="toolbar">
+        <label class="muted">Box:</label>
+        <select id="sms-box-filter" onchange="renderSms()">
+          <option value="ALL">All Boxes (Local + SIM)</option>
+          <option value="1">1 · Local Inbox</option>
+          <option value="2">2 · Local Sent</option>
+          <option value="3">3 · Local Draft</option>
+          <option value="4">4 · Local Trash</option>
+          <option value="5">5 · SIM Inbox (EF_SMS)</option>
+          <option value="6">6 · SIM Sent</option>
+          <option value="7">7 · SIM Draft</option>
+        </select>
+        <input type="text" id="sms-search" placeholder="Search sender, text, date, URL..." oninput="renderSms()" style="flex:1;min-width:200px">
+        <span class="mono muted" id="sms-sync-ts">not synced yet</span>
+      </div>
+      <div id="sms-list"><div class="muted">Loading SMS messages...</div></div>
+    </div>
+  </section>
+
+  <!-- SIM / UICC LAB -->
+  <section class="view" id="view-sim">
+    <div class="diag-box" id="sim-diagnosis">Loading SIM / UICC forensic diagnostics...</div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h2>IMSI Structure (3GPP E.212)</h2>
+        <div id="sim-imsi"></div>
+      </div>
+      <div class="card">
+        <h2>ICCID Structure (ITU-T E.118)</h2>
+        <div id="sim-iccid"></div>
+      </div>
+      <div class="card">
+        <h2>SIM State, Locks &amp; Storage
+          <button class="btn-blue" id="btn-sim-refresh" onclick="refreshSimLive()" style="padding:4px 8px;font-size:11px">Re-Inspect</button>
+        </h2>
+        <div id="sim-state"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>SIM Phonebook (EF_ADN · Hidden API Unlocked)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Mobile</th><th>Other</th></tr></thead>
+            <tbody id="sim-pb"><tr><td colspan="4" class="muted">No SIM phonebook entries.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Auto-Matched Carrier APN Profiles</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>APN</th><th>Dial / User</th><th>Active</th></tr></thead>
+            <tbody id="sim-apns"><tr><td colspan="5" class="muted">No APN profiles loaded.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3GPP TS 31.102 / GSM 11.11 Elementary File (EF) Visibility Map</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>EF</th><th>File ID</th><th>HiLink Access</th><th>Observed / Decoded Data</th><th>Required Tier</th></tr></thead>
+          <tbody id="sim-efs"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Live HiLink SIM API Capability Matrix</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Feature</th><th>HiLink Endpoint</th><th>WebUI Flag</th><th>Live Status</th><th>Notes</th></tr></thead>
+          <tbody id="sim-caps"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-3" id="sim-tiers"></div>
+  </section>
+
+  <!-- BLUE TEAM -->
+  <section class="view" id="view-blue">
+    <div class="card">
+      <h2>Blue Team SOC Alerts Queue</h2>
+      <div class="toolbar">
+        <label class="muted">Severity:</label>
+        <select id="blue-filter" onchange="renderBlue()">
+          <option value="ALL">All</option>
+          <option value="HIGH">HIGH</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="INFO">INFO</option>
+        </select>
+        <label class="muted"><input type="checkbox" id="blue-hide-acked" onchange="renderBlue()"> Hide acknowledged</label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Time (UTC)</th><th>Severity</th><th>Rule</th><th>Details</th><th>Triage / Note</th></tr></thead>
+          <tbody id="blue-alerts"><tr><td colspan="6" class="muted">No alerts recorded.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Active Detection Rules &amp; Coverage</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rule</th><th>Severity</th><th>Telemetry Source</th><th>Description</th><th>Purple Verification</th></tr></thead>
+          <tbody id="blue-rules"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RED TEAM -->
+  <section class="view" id="view-red">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Passive Hardening Score (Read-Only Assessment)</h2>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div id="red-score-big" style="font-size:44px;font-weight:800;font-family:ui-monospace,monospace;">-</div>
+          <div>
+            <div id="red-summary" style="font-weight:600;">Run an audit to score current posture.</div>
+            <div class="muted" style="margin-top:4px;font-size:12px;">Evaluates authentication, firewall, UPnP, SIP ALG, DMZ, SIM PIN, legacy 2G/3G RF exposure, and exposed WebUI surface without modifying device state.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span>Discovered HiLink API Surface</span><span class="pill" id="red-ep-count">0</span></h2>
+        <div class="toolbar"><input type="text" id="ep-search" placeholder="Filter endpoints (e.g. sms, net, security)..." oninput="renderRedEndpoints()" style="width:100%"></div>
+        <div class="ep-list" id="red-endpoints"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Passive Attack-Surface Findings &amp; Remediations</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Status</th><th>Severity</th><th>Vector</th><th>Finding &amp; Evidence</th><th>Remediation</th></tr></thead>
+          <tbody id="red-findings"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PURPLE TEAM -->
+  <section class="view" id="view-purple">
+    <div class="card">
+      <h2>Purple Team Detection Validation (Isolated Synthetic Harness)
+        <button class="btn-purple" onclick="runPurple('all')">Run All Scenarios</button>
+      </h2>
+      <p class="muted" style="margin-top:0">Injects synthetic telemetry into an isolated <code>AnomalyEngine</code> instance to prove Blue Team detection logic fires accurately. Live snapshots and live alerts are never polluted.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Scenario</th><th>Expected Rule</th><th>Severity</th><th>Description</th><th>Action</th></tr></thead>
+          <tbody id="purple-scenarios"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Recent Purple Validation Runs</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time (UTC)</th><th>Scenario</th><th>Expected Rule</th><th>Result</th><th>Fired Alerts</th></tr></thead>
+          <tbody id="purple-history"><tr><td colspan="5" class="muted">No validation runs yet. Click "Run All Scenarios" to verify detection rules.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- GREEN TEAM -->
+  <section class="view" id="view-green">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Host, Kernel &amp; Waydroid Readiness</h2>
+        <div id="green-host"></div>
+      </div>
+      <div class="card">
+        <h2>Telemetry Exports &amp; Waydroid Bridge</h2>
+        <div class="toolbar">
+          <a class="btn btn-green" href="/api/export/json">Download JSON State</a>
+          <a class="btn btn-green" href="/api/export/csv">Download CSV History</a>
+          <a class="btn btn-blue" href="/api/export/evidence">Download SHA-256 Evidence</a>
+        </div>
+        <p class="muted">To open this exact dashboard inside Waydroid after running <code>./setup_waydroid.sh</code>:</p>
+        <pre class="mono" style="background:#0d131c;padding:10px;border-radius:8px;overflow-x:auto;border:1px solid #1e2a3a">python3 cellguard.py --serve --bind 192.168.240.1 --port 8787 --scan-once --scan-every 30
+waydroid app intent android.intent.action.VIEW http://192.168.240.1:8787/</pre>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Host Network Interfaces (USB / Wi-Fi / WARP / Waydroid)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Interface</th><th>Present</th><th>State</th><th>Carrier</th><th>IPv4</th><th>RX / TX Packets</th></tr></thead>
+          <tbody id="green-ifaces"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- YELLOW TEAM -->
+  <section class="view" id="view-yellow">
+    <div class="grid-2" id="yellow-vectors"></div>
+  </section>
+
+  <!-- ORANGE TEAM -->
+  <section class="view" id="view-orange">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Incident Response Playbooks</h2>
+        <div id="orange-playbooks"></div>
+      </div>
+      <div class="card">
+        <h2>Cellular &amp; RF Metrics Field Reference</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>Meaning</th><th>Interpretation</th></tr></thead>
+            <tbody id="orange-glossary"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>CTI · Local PLMN / Carrier Intelligence Directory</h2>
+      <div class="toolbar"><input type="text" id="cti-search" placeholder="Search PLMN, operator, or country (e.g. 655, Telkom, Test)..." oninput="renderCTI()" style="width:100%"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>PLMN</th><th>MCC / MNC</th><th>Operator</th><th>Country</th><th>Intelligence Notes</th></tr></thead>
+          <tbody id="orange-cti"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHITE TEAM & DFIR -->
+  <section class="view" id="view-white">
+    <div class="grid-2">
+      <div class="card">
+        <h2>White Team Governance &amp; Privacy Redaction Proof</h2>
+        <div id="white-privacy"></div>
+      </div>
+      <div class="card">
+        <h2>DFIR · Snapshot-to-Snapshot Forensic Diff</h2>
+        <div class="toolbar">
+          <select id="diff-a"></select>
+          <span class="muted">&rarr;</span>
+          <select id="diff-b"></select>
+          <button onclick="loadDiff(true)">Compare</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead>
+            <tbody id="white-diff"><tr><td colspan="3" class="muted">Need at least 2 snapshots to compare.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Chain-of-Custody Audit Log</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Time (UTC)</th><th>Team / Actor</th><th>Action</th><th>Details</th></tr></thead>
+          <tbody id="white-log"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kv = pairs => pairs.map(([k,v]) => `<div class="kv"><span class="k">${esc(k)}</span><span class="v">${esc(v === '' || v == null ? '-' : v)}</span></div>`).join('');
+let G_STATE = null, G_HISTORY = [], G_CYBER = null, G_HOST = null, G_SMS = null, G_SIM = null;
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    const id = btn.dataset.tab;
+    document.getElementById('view-' + id).classList.add('active');
+    if (id === 'white') loadDiff(false);
+    if (id === 'green') loadHost();
+    if (id === 'sms') loadSms();
+    if (id === 'sim') loadSim();
+  });
+});
+
+function drawChart(svgId, seriesA, seriesB, minA, maxA, minB, maxB, colorA, colorB) {
+  const svg = document.getElementById(svgId);
+  const W = 520, H = 155, pad = 16;
+  const grid = [0.2, 0.5, 0.8].map(f => {
+    const y = pad + f * (H - pad * 2);
+    return `<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="#1c2736" stroke-dasharray="3 3"/>`;
+  }).join('');
+
+  const buildPath = (arr, mn, mx, col) => {
+    const valid = arr.map((v, i) => [i, v]).filter(([, v]) => v != null && !Number.isNaN(v));
+    if (!valid.length) return '';
+    const span = Math.max(1e-6, mx - mn);
+    const n = Math.max(1, arr.length - 1);
+    const pts = valid.map(([i, v]) => {
+      const x = pad + (i / n) * (W - pad * 2);
+      const y = H - pad - ((Math.max(mn, Math.min(mx, v)) - mn) / span) * (H - pad * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    const circles = valid.length <= 25 ? valid.map(([i, v]) => {
+      const x = pad + (i / n) * (W - pad * 2);
+      const y = H - pad - ((Math.max(mn, Math.min(mx, v)) - mn) / span) * (H - pad * 2);
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${col}"/>`;
+    }).join('') : '';
+    return `<polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.join(' ')}"/>${circles}`;
+  };
+
+  svg.innerHTML = grid +
+    buildPath(seriesA, minA, maxA, colorA) +
+    buildPath(seriesB, minB, maxB, colorB);
+}
+
+function renderOverview() {
+  if (!G_STATE) return;
+  const s = G_STATE.latest;
+  const audit = G_STATE.audit || {};
+  const openAlerts = (G_STATE.alerts || []).filter(a => !a.acked).length;
+  const verifiedRules = (G_STATE.rule_coverage || []).filter(r => r.verified === true).length;
+  const totalRules = (G_STATE.rule_coverage || []).length;
+
+  document.getElementById('hdr-device').textContent = s ? `${s.device.name || 'HiLink'} (${s.device.work_mode || '-'})` : 'offline';
+  document.getElementById('hdr-grade').textContent = `Hardening ${audit.grade || '-'} (${audit.score ?? '-'})`;
+  document.getElementById('hdr-meta').textContent = `snapshots: ${G_STATE.snapshot_count}` + (s ? ` · updated ${s.ts}` : '');
+
+  document.getElementById('kpi-mode').textContent = s ? (s.device.work_mode || s.status.network_type) : '-';
+  document.getElementById('kpi-support').textContent = s ? `${s.device.support_mode || '-'} · ${s.status.network_type}` : '-';
+  document.getElementById('kpi-alerts').textContent = openAlerts;
+  document.getElementById('kpi-alerts-hint').textContent = `${(G_STATE.alerts || []).length} total logged`;
+  document.getElementById('kpi-score').textContent = audit.score != null ? `${audit.score}/100` : '-';
+  document.getElementById('kpi-score-hint').textContent = `Grade ${audit.grade || '-'}`;
+  document.getElementById('kpi-purple').textContent = `${verifiedRules}/${totalRules}`;
+  document.getElementById('kpi-plmns').textContent = (G_STATE.latest_plmns || []).length;
+  document.getElementById('kpi-latency').textContent = s && s.latency_ms != null ? `poll ${s.latency_ms} ms` : 'latency -';
+
+  const scanBtn = document.getElementById('btn-scan');
+  scanBtn.disabled = !!G_STATE.scan_in_progress;
+  document.getElementById('scan-state').textContent = G_STATE.scan_in_progress ? 'scanning RF (~25s)...' : 'idle';
+
+  if (s) {
+    document.getElementById('ov-modem').innerHTML = kv([
+      ['Device', s.device.name],
+      ['Hardware', s.device.hardware_version],
+      ['Firmware', s.device.software_version],
+      ['WebUI', s.device.webui_version],
+      ['Bands / Modes', s.device.support_mode],
+      ['Work Mode', s.device.work_mode],
+      ['SIM Present', s.device.has_imsi ? 'Yes (IMSI redacted)' : 'No'],
+      ['SMSC Carrier', (s.security || {}).smsc_carrier || '-'],
+    ]);
+    document.getElementById('ov-cell').innerHTML = kv([
+      ['Operator', s.cell.operator_name || s.cell.operator_numeric],
+      ['Cell ID', s.cell.cell_id],
+      ['SC / PCI', s.cell.sc || s.cell.pci],
+      ['RSCP (3G)', s.cell.rscp],
+      ['Ec/Io (3G)', s.cell.ecio],
+      ['RSRP / RSRQ (LTE)', (s.cell.rsrp || s.cell.rsrq) ? `${s.cell.rsrp} / ${s.cell.rsrq}` : 'N/A (3G/2G hw)'],
+      ['RSSI / SINR', (s.cell.rssi || s.cell.sinr) ? `${s.cell.rssi} / ${s.cell.sinr}` : '-'],
+      ['Roaming / Service', `roam=${s.status.roaming_status} · svc=${s.status.service_status}`],
+    ]);
+    const sec = s.security || {};
+    const simS = s.sim_summary || {};
+    document.getElementById('ov-sec').innerHTML = kv([
+      ['WebUI Login', sec.webui_login_required === '0' ? 'DISABLED (0)' : (sec.webui_login_required || '-')],
+      ['Firewall / IP Filter', `${sec.firewall_main || '-'} / ${sec.firewall_ip_filter || '-'}`],
+      ['UPnP / SIP / DMZ', `${sec.upnp_status || '-'} / ${sec.sip_status || '-'} / ${sec.dmz_status || '-'}`],
+      ['SIM Status', simS.sim_status_name ? `${simS.sim_status_name} (${simS.sim_status_code})` : (sec.sim_state || '-')],
+      ['SIM Carrier (IMSI)', simS.imsi_carrier ? `${simS.imsi_carrier} (${simS.imsi_plmn})` : '-'],
+      ['Local Inbox / Unread', `${s.sms.local_inbox || '0'} / ${s.sms.local_unread || '0'}`],
+      ['SIM Inbox / Unread', `${s.sms.sim_inbox || '0'} / ${s.sms.sim_unread || '0'}`],
+      ['Type 0 SMS', 'Not exposed by HiLink'],
+    ]);
+    const totalSms = (parseInt(s.sms.local_inbox || '0', 10) || 0) + (parseInt(s.sms.sim_inbox || '0', 10) || 0);
+    const badge = document.getElementById('tab-sms-badge');
+    if (badge) badge.textContent = String(totalSms);
+  }
+
+  const plmns = G_STATE.latest_plmns || [];
+  document.getElementById('ov-plmns').innerHTML = plmns.length
+    ? plmns.map(n => `<tr>
+        <td class="mono"><strong>${esc(n.numeric)}</strong></td>
+        <td>${esc(n.full_name)}</td>
+        <td>${esc(n.cti_operator || '-')}</td>
+        <td>${esc(n.cti_country || '-')}</td>
+        <td>${esc(n.rat)}</td>
+        <td><span class="pill ${n.cti_is_test ? 'pill-HIGH' : 'pill-INFO'}">${esc(n.state)}</span></td>
+        <td class="muted">${esc(n.cti_notes || '')}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" class="muted">No PLMN scan recorded yet. Click "Scan Towers (PLMN)" above (~25s).</td></tr>';
+}
+
+function renderCharts() {
+  const pts = G_HISTORY || [];
+  const rscps = pts.map(p => p.rscp);
+  const ecios = pts.map(p => p.ecio);
+  const lats = pts.map(p => p.latency_ms);
+  const sigs = pts.map(p => p.signal_icon);
+  const last = pts[pts.length - 1];
+  document.getElementById('chart-rscp-now').textContent = last ? `RSCP ${last.rscp ?? '-'} dBm · Ec/Io ${last.ecio ?? '-'} dB` : '-';
+  document.getElementById('chart-rscp-pts').textContent = `${pts.length} samples`;
+  document.getElementById('chart-lat-now').textContent = last ? `${last.latency_ms ?? '-'} ms · bars ${last.signal_icon}/5` : '-';
+  document.getElementById('chart-lat-pts').textContent = `${pts.length} samples`;
+  const maxLat = Math.max(250, ...lats.filter(v => v != null));
+  drawChart('svg-rscp', rscps, ecios, -150, -50, -35, 0, '#39c5cf', '#f0883e');
+  drawChart('svg-lat', lats, sigs, 0, maxLat, 0, 5, '#3fb950', '#58a6ff');
+}
+
+function renderBlue() {
+  if (!G_STATE) return;
+  const sevFilter = document.getElementById('blue-filter').value;
+  const hideAcked = document.getElementById('blue-hide-acked').checked;
+  const alerts = (G_STATE.alerts || []).filter(a =>
+    (sevFilter === 'ALL' || a.severity === sevFilter) && (!hideAcked || !a.acked)
+  );
+  document.getElementById('blue-alerts').innerHTML = alerts.length
+    ? alerts.map(a => `<tr>
+        <td class="mono">#${a.id}</td>
+        <td class="mono">${esc(a.ts)}</td>
+        <td><span class="pill pill-${esc(a.severity)}">${esc(a.severity)}</span></td>
+        <td class="mono">${esc(a.rule)}</td>
+        <td>${esc(a.message)}</td>
+        <td>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <input type="text" id="note-${a.id}" value="${esc(a.note)}" placeholder="analyst note..." style="width:140px">
+            <button onclick="ackAlert(${a.id}, ${!a.acked})">${a.acked ? 'Unack' : 'Ack'}</button>
+          </div>
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" class="muted">No matching alerts.</td></tr>';
+
+  document.getElementById('blue-rules').innerHTML = (G_STATE.rule_coverage || []).map(r => `<tr>
+      <td class="mono">${esc(r.rule)}</td>
+      <td><span class="pill pill-${esc(r.severity)}">${esc(r.severity)}</span></td>
+      <td class="mono muted">${esc(r.source)}</td>
+      <td>${esc(r.description)}</td>
+      <td>${r.verified === true ? `<span class="pill pill-PASS">PASS (${esc(r.last_verified)})</span>` : r.verified === false ? '<span class="pill pill-FAIL">FAIL</span>' : '<span class="muted">untested</span>'}</td>
+    </tr>`).join('');
+}
+
+function renderRed() {
+  if (!G_STATE || !G_STATE.audit) return;
+  const a = G_STATE.audit;
+  document.getElementById('red-score-big').textContent = a.score != null ? `${a.score}` : '-';
+  document.getElementById('red-score-big').style.color = a.score >= 75 ? 'var(--green)' : a.score >= 55 ? 'var(--yellow)' : 'var(--red)';
+  document.getElementById('red-summary').textContent = a.summary || '';
+  document.getElementById('red-ep-count').textContent = a.endpoint_count || 0;
+  document.getElementById('red-findings').innerHTML = (a.findings || []).map(f => `<tr>
+      <td class="mono">${esc(f.id)}</td>
+      <td><span class="pill pill-${esc(f.status === 'PASS' ? 'PASS' : f.status === 'FAIL' ? 'FAIL' : 'MEDIUM')}">${esc(f.status)}</span></td>
+      <td><span class="pill pill-${esc(f.severity)}">${esc(f.severity)}</span></td>
+      <td>${esc(f.vector)}</td>
+      <td><strong>${esc(f.title)}</strong><div class="muted" style="margin-top:3px">${esc(f.evidence)}</div></td>
+      <td>${esc(f.remediation)}</td>
+    </tr>`).join('');
+  renderRedEndpoints();
+}
+
+function renderRedEndpoints() {
+  const q = (document.getElementById('ep-search').value || '').toLowerCase();
+  const eps = ((G_STATE && G_STATE.audit && G_STATE.audit.endpoints) || []).filter(e => e.toLowerCase().includes(q));
+  document.getElementById('red-endpoints').innerHTML = eps.length
+    ? eps.map(e => `<span class="ep-chip">${esc(e)}</span>`).join('')
+    : '<span class="muted">No endpoints match filter.</span>';
+}
+
+function renderCyber() {
+  if (!G_CYBER) return;
+  const sc = G_CYBER.purple_scenarios || {};
+  document.getElementById('purple-scenarios').innerHTML = Object.entries(sc).map(([id, s]) => `<tr>
+      <td><strong>${esc(s.name)}</strong></td>
+      <td class="mono">${esc(s.expected_rule)}</td>
+      <td><span class="pill pill-${esc(s.severity)}">${esc(s.severity)}</span></td>
+      <td class="muted">${esc(s.description)}</td>
+      <td><button class="btn-purple" onclick="runPurple('${esc(id)}')">Simulate</button></td>
+    </tr>`).join('');
+
+  const ph = G_CYBER.purple_history || [];
+  document.getElementById('purple-history').innerHTML = ph.length
+    ? ph.map(r => `<tr>
+        <td class="mono">${esc(r.ts)}</td>
+        <td>${esc(r.name)}</td>
+        <td class="mono">${esc(r.expected_rule)}</td>
+        <td><span class="pill ${r.passed ? 'pill-PASS' : 'pill-FAIL'}">${r.passed ? 'PASS' : 'FAIL'}</span></td>
+        <td class="mono">${r.fired_count}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="5" class="muted">No validation runs yet. Click "Run All Scenarios" to verify detection rules.</td></tr>';
+
+  document.getElementById('yellow-vectors').innerHTML = (G_CYBER.yellow_threat_model || []).map(v => `
+    <div class="card vector-card">
+      <h2>${esc(v.vector)} <span class="pill pill-${esc(v.exposure)}">${esc(v.exposure)} EXPOSURE</span></h2>
+      <div class="mono muted" style="margin-bottom:8px">${esc(v.surface)}</div>
+      <strong>Threat Vectors</strong>
+      <ul>${v.threats.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <strong>Active Controls &amp; Mitigations</strong>
+      <ul>${v.controls.map(c => `<li style="color:#a7e3b3">${esc(c)}</li>`).join('')}</ul>
+    </div>`).join('');
+
+  document.getElementById('orange-playbooks').innerHTML = (G_CYBER.orange_playbooks || []).map(pb => `
+    <div style="border-bottom:1px solid #1d2633;padding:9px 0">
+      <div><span class="pill pill-LOW">${esc(pb.id)}</span> <strong>${esc(pb.title)}</strong> <span class="mono muted">(${esc(pb.rule)})</span></div>
+      <ol style="margin:6px 0 0 18px;padding:0">${pb.steps.map(st => `<li style="margin:3px 0">${esc(st)}</li>`).join('')}</ol>
+    </div>`).join('');
+
+  document.getElementById('orange-glossary').innerHTML = (G_CYBER.orange_glossary || []).map(g => `<tr>
+      <td class="mono"><strong>${esc(g.metric)}</strong></td>
+      <td>${esc(g.meaning)}</td>
+      <td class="muted">${esc(g.range)}</td>
+    </tr>`).join('');
+
+  renderCTI();
+
+  const wp = G_CYBER.white_privacy || {};
+  document.getElementById('white-privacy').innerHTML = kv([
+    ['Collection Mode', wp.read_only_mode ? 'STRICT READ-ONLY' : 'write'],
+    ['Authorized Scope', wp.scope],
+    ['Redacted Identifiers', (wp.redacted_fields || []).join(', ')],
+    ['Type 0 SMS Honesty', 'Explicitly disclosed as unsupported on HiLink'],
+    ['Evidence Integrity', 'SHA-256 canonical JSON manifest on export'],
+  ]);
+
+  const log = G_CYBER.white_audit_log || [];
+  document.getElementById('white-log').innerHTML = log.length
+    ? log.map(e => `<tr><td class="mono">#${e.id}</td><td class="mono">${esc(e.ts)}</td><td><span class="pill">${esc(e.actor)}</span></td><td class="mono">${esc(e.action)}</td><td>${esc(e.details)}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="muted">No audit events recorded yet.</td></tr>';
+}
+
+function renderCTI() {
+  if (!G_CYBER) return;
+  const q = (document.getElementById('cti-search').value || '').toLowerCase();
+  const rows = Object.entries(G_CYBER.cti_plmn_directory || {}).filter(([num, info]) =>
+    `${num} ${info.operator} ${info.country} ${info.notes}`.toLowerCase().includes(q)
+  );
+  document.getElementById('orange-cti').innerHTML = rows.map(([num, i]) => `<tr>
+      <td class="mono"><strong>${esc(num)}</strong></td>
+      <td class="mono">${esc(i.mcc)} / ${esc(i.mnc)}</td>
+      <td>${esc(i.operator)}</td>
+      <td>${esc(i.country)}</td>
+      <td class="muted">${esc(i.notes)}</td>
+    </tr>`).join('');
+}
+
+async function loadHost() {
+  const res = await fetch('/api/green/host', {cache:'no-store'});
+  G_HOST = await res.json();
+  document.getElementById('green-host').innerHTML = kv([
+    ['Kernel', G_HOST.kernel],
+    ['Display Session', `${G_HOST.session_type || '-'} (${G_HOST.wayland_display || '-'})`],
+    ['binder_linux Module', G_HOST.binder_available ? (G_HOST.binder_loaded ? 'Loaded' : 'Available (run setup_waydroid.sh)') : 'Missing'],
+    ['Waydroid Installed', G_HOST.waydroid_installed ? 'Yes' : 'No (run ./setup_waydroid.sh)'],
+    ['Waydroid Images', G_HOST.waydroid_images_ready ? 'Initialized' : 'Not initialized'],
+    ['Dashboard Bind', G_HOST.dashboard_bind],
+    ['SQLite DB Size', `${(G_HOST.db_size_bytes / 1024).toFixed(1)} KB`],
+  ]);
+  document.getElementById('green-ifaces').innerHTML = Object.entries(G_HOST.interfaces || {}).map(([name, info]) => `<tr>
+      <td class="mono"><strong>${esc(name)}</strong></td>
+      <td>${info.present ? '<span class="pill pill-PASS">yes</span>' : '<span class="muted">no</span>'}</td>
+      <td class="mono">${esc(info.operstate || '-')}</td>
+      <td class="mono">${esc(info.carrier || '-')}</td>
+      <td class="mono">${esc((G_HOST.ipv4 || {})[name] || '-')}</td>
+      <td class="mono">${info.present ? `${esc(info.rx_packets || 0)} / ${esc(info.tx_packets || 0)}` : '-'}</td>
+    </tr>`).join('');
+}
+
+async function loadDiff(useSelection) {
+  let url = '/api/dfir/diff';
+  if (useSelection) {
+    const a = document.getElementById('diff-a').value;
+    const b = document.getElementById('diff-b').value;
+    if (a && b) url += `?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`;
+  }
+  const d = await (await fetch(url, {cache:'no-store'})).json();
+  const selA = document.getElementById('diff-a');
+  const selB = document.getElementById('diff-b');
+  if (d.recent_snapshots && d.recent_snapshots.length) {
+    const opts = d.recent_snapshots.map(s => `<option value="${s.id}">#${s.id} (${esc(s.ts)})</option>`).join('');
+    selA.innerHTML = opts; selB.innerHTML = opts;
+    if (d.older_id) selA.value = String(d.older_id);
+    if (d.newer_id) selB.value = String(d.newer_id);
+  }
+  const ch = d.changes || [];
+  document.getElementById('white-diff').innerHTML = ch.length
+    ? ch.map(c => `<tr><td class="mono">${esc(c.field)}</td><td class="mono muted">${esc(c.before)}</td><td class="mono">${esc(c.after)}</td></tr>`).join('')
+    : `<tr><td colspan="3" class="muted">${esc(d.note || 'No differences between selected snapshots.')}</td></tr>`;
+}
+
+async function triggerScan() {
+  const res = await fetch('/api/scan', {method:'POST'});
+  if (res.status === 202) toast('Live PLMN RF scan started (~25s)...');
+  else if (res.status === 409) toast('Scan already in progress.');
+  else toast('Scan unavailable: ' + res.status);
+  refreshAll();
+}
+
+async function triggerAudit() {
+  const res = await fetch('/api/audit/run', {method:'POST'});
+  const data = await res.json();
+  toast(data.audit ? data.audit.summary : 'Passive audit finished.');
+  refreshAll();
+}
+
+async function runPurple(scenarioId) {
+  const res = await fetch('/api/purple/simulate', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({scenario_id: scenarioId}),
+  });
+  const data = await res.json();
+  if (data.results) {
+    const ok = data.results.filter(r => r.passed).length;
+    toast(`Purple suite complete: ${ok}/${data.results.length} detection rules verified.`);
+  } else if (data.result) {
+    toast(`${data.result.name}: ${data.result.passed ? 'PASS' : 'FAIL'}`);
+  }
+  refreshAll();
+}
+
+async function ackAlert(id, acked) {
+  const note = document.getElementById('note-' + id)?.value || '';
+  await fetch('/api/alerts/ack', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({id, acked, note}),
+  });
+  toast(`Alert #${id} ${acked ? 'acknowledged' : 'reopened'}.`);
+  refreshAll();
+}
+
+async function loadSms() {
+  try {
+    G_SMS = await (await fetch('/api/sms/messages', {cache:'no-store'})).json();
+    renderSms();
+  } catch (e) {
+    document.getElementById('sms-list').innerHTML = `<div class="muted">Failed to load SMS: ${esc(e)}</div>`;
+  }
+}
+
+async function refreshSmsLive() {
+  const btn = document.getElementById('btn-sms-refresh');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/sms/refresh', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    if (!res.ok) {
+      toast('Live SMS refresh unavailable: HTTP ' + res.status);
+      return;
+    }
+    G_SMS = await res.json();
+    renderSms();
+    toast(`Synced ${(G_SMS.messages || []).length} SMS message(s) (read-only).`);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function renderSms() {
+  if (!G_SMS) return;
+  const c = G_SMS.counts || {};
+  document.getElementById('sms-kpi-local').textContent = `${c.local_inbox ?? '0'} / ${c.local_unread ?? '0'}`;
+  document.getElementById('sms-kpi-local-cap').textContent = `outbox ${c.local_outbox ?? '0'} · max ${c.local_max ?? '-'}`;
+  document.getElementById('sms-kpi-sim').textContent = `${c.sim_inbox ?? '0'} / ${c.sim_unread ?? '0'}`;
+  document.getElementById('sms-kpi-sim-cap').textContent = `used ${c.sim_used ?? '0'} / ${c.sim_max ?? '-'} slots`;
+  document.getElementById('sms-kpi-smsc').textContent = G_SMS.smsc_carrier || G_SMS.smsc || '-';
+  document.getElementById('sms-kpi-validity').textContent = `Validity ${G_SMS.validity_min || '-'} min · SaveMode ${G_SMS.save_mode || '-'}`;
+  document.getElementById('sms-sync-ts').textContent = G_SMS.ts ? `synced ${G_SMS.ts}` : 'not synced yet';
+
+  const boxFilter = document.getElementById('sms-box-filter').value;
+  const q = (document.getElementById('sms-search').value || '').toLowerCase();
+  const msgs = (G_SMS.messages || []).filter(m =>
+    (boxFilter === 'ALL' || String(m.box_type) === boxFilter) &&
+    `${m.phone} ${m.content} ${m.date} ${m.box_name}`.toLowerCase().includes(q)
+  );
+  const badge = document.getElementById('tab-sms-badge');
+  if (badge) badge.textContent = String((G_SMS.messages || []).length);
+
+  document.getElementById('sms-list').innerHTML = msgs.length
+    ? msgs.map(m => `
+      <div class="sms-card ${m.smstat === '0' ? 'unread' : ''}">
+        <div class="sms-meta">
+          <div>
+            <span class="pill ${m.smstat === '0' ? 'pill-INFO' : 'pill-PASS'}">${esc(m.status_label)}</span>
+            <span class="pill">${esc(m.box_name)}</span>
+            <strong class="mono" style="margin-left:6px">${esc(m.phone || '(no sender)')}</strong>
+          </div>
+          <div class="mono muted">${esc(m.date)} · idx #${esc(m.index)}</div>
+        </div>
+        <div class="sms-body">${esc(m.content || '(empty message)')}</div>
+        <div class="sms-foot">
+          <span>${esc(m.sms_type_label)}</span>
+          <span>&middot;</span>
+          <span>${m.char_count} chars (${esc(m.encoding_guess)})</span>
+          ${(m.flags || []).map(f => `<span class="pill ${f === 'CONTAINS_URL' ? 'pill-MEDIUM' : ''}">${esc(f)}</span>`).join('')}
+        </div>
+      </div>`).join('')
+    : '<div class="muted">No SMS messages match current filter. Click "Refresh SMS from Modem" to pull live Local &amp; SIM boxes.</div>';
+}
+
+async function loadSim() {
+  try {
+    G_SIM = await (await fetch('/api/sim/inspect', {cache:'no-store'})).json();
+    renderSim();
+  } catch (e) {
+    document.getElementById('sim-diagnosis').textContent = 'Failed to load SIM inspection: ' + e;
+  }
+}
+
+async function refreshSimLive() {
+  const btn = document.getElementById('btn-sim-refresh');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/sim/refresh', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    if (!res.ok) {
+      toast('Live SIM inspection unavailable: HTTP ' + res.status);
+      return;
+    }
+    G_SIM = await res.json();
+    renderSim();
+    toast('Completed live read-only SIM/UICC inspection.');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function renderSim() {
+  if (!G_SIM) return;
+  const reg = G_SIM.registration || {};
+  const imsi = G_SIM.imsi || {};
+  const iccid = G_SIM.iccid || {};
+  const me = G_SIM.me_imei || {};
+  const st = G_SIM.storage || {};
+
+  document.getElementById('sim-diagnosis').innerHTML =
+    `<strong>SIM / UICC Forensic Diagnosis (${esc(reg.sim_status_name || 'UNKNOWN')}):</strong> ` +
+    esc(reg.diagnosis || G_SIM.note || 'No SIM inspection recorded yet.');
+
+  document.getElementById('sim-imsi').innerHTML = kv([
+    ['Masked IMSI', imsi.masked || '-'],
+    ['MCC / MNC', imsi.present ? `${imsi.mcc} / ${imsi.mnc} (PLMN ${imsi.plmn})` : '-'],
+    ['Carrier (CTI)', imsi.carrier || '-'],
+    ['Country', imsi.country || '-'],
+    ['Length / MSIN', imsi.present ? `${imsi.length} digits (${imsi.msin_length} MSIN)` : '-'],
+    ['EF_MSISDN on SIM', G_SIM.msisdn_in_ef ? 'Populated' : 'Empty (see EF_ADN / SMS)'],
+    ['Modem IMEI TAC', me.present ? `${me.tac} (Luhn ${me.luhn_valid ? 'PASS' : 'FAIL'})` : '-'],
+  ]);
+
+  document.getElementById('sim-iccid').innerHTML = kv([
+    ['Masked ICCID', iccid.masked || '-'],
+    ['MII (ISO 7812)', iccid.present ? `${iccid.mii} (${iccid.mii_meaning})` : '-'],
+    ['Country Code', iccid.present ? `+${iccid.country_code} (${iccid.country})` : '-'],
+    ['Issuer (IIN)', iccid.present ? `${iccid.issuer_name} (${iccid.issuer_prefix})` : '-'],
+    ['Luhn Checksum', iccid.present ? (iccid.luhn_valid ? 'VALID (PASS)' : 'INVALID') : '-'],
+    ['BCD F-Padding', iccid.present ? (iccid.has_bcd_f_padding ? 'Yes (20 chars = 19 digits + F)' : 'No') : '-'],
+    ['Standard', iccid.standard || '-'],
+  ]);
+
+  document.getElementById('sim-state').innerHTML = kv([
+    ['SimStatus', `${reg.sim_status_name || '-'} (${reg.sim_status_code || '-'})`],
+    ['SimState', `${reg.sim_state_name || '-'} (${reg.sim_state_code || '-'})`],
+    ['PIN Lock State', `${reg.pin_opt_state_name || '-'} (${reg.pin_opt_state_code || '-'})`],
+    ['PIN / PUK Retries', `${reg.pin_retries || '-'} / ${reg.puk_retries || '-'}`],
+    ['Modem SimLock', `${reg.simlock_enabled === '0' ? 'Unlocked (0)' : reg.simlock_enabled || '-'} (${reg.simlock_retries || '-'} tries)`],
+    ['SIM Phonebook (EF_ADN)', `${st.sim_pb_used || '0'} / ${st.sim_pb_max || '-'} slots`],
+    ['SIM SMS (EF_SMS)', `${st.sim_sms_used || '0'} / ${st.sim_sms_max || '-'} slots`],
+    ['SMSC (EF_SMSP)', st.smsc_carrier || st.smsc || '-'],
+  ]);
+
+  const pbs = G_SIM.phonebook_sim || [];
+  document.getElementById('sim-pb').innerHTML = pbs.length
+    ? pbs.map(e => `<tr>
+        <td class="mono">#${esc(e.index)}</td>
+        <td><strong>${esc(e.name)}</strong></td>
+        <td class="mono">${esc(e.mobile)}</td>
+        <td class="muted mono">${esc([e.home_phone, e.work_phone, e.email].filter(Boolean).join(' · ') || '-')}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="4" class="muted">No SIM phonebook contacts found on EF_ADN.</td></tr>';
+
+  const apns = G_SIM.apn_profiles || [];
+  document.getElementById('sim-apns').innerHTML = apns.length
+    ? apns.map(p => `<tr>
+        <td class="mono">#${esc(p.index)}</td>
+        <td><strong>${esc(p.name)}</strong></td>
+        <td class="mono">${esc(p.apn)}</td>
+        <td class="mono muted">${esc(p.dial_num)} ${p.username ? '· ' + esc(p.username) : ''}</td>
+        <td>${p.is_active ? '<span class="pill pill-PASS">ACTIVE</span>' : '<span class="muted">standby</span>'}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="5" class="muted">No APN profiles returned.</td></tr>';
+
+  const efs = G_SIM.elementary_files || [];
+  document.getElementById('sim-efs').innerHTML = efs.map(ef => {
+    const cls = ef.hilink_access.startsWith('READABLE') ? 'pill-PASS'
+      : ef.hilink_access === 'HW_PROTECTED' ? 'pill-HIGH' : 'pill-MEDIUM';
+    return `<tr>
+      <td class="mono"><strong>${esc(ef.ef)}</strong><div class="muted" style="font-size:11px">${esc(ef.purpose)}</div></td>
+      <td class="mono">${esc(ef.file_id)}</td>
+      <td><span class="pill ${cls}">${esc(ef.hilink_access)}</span></td>
+      <td>${esc(ef.observed)}</td>
+      <td class="mono muted">${esc(ef.tier)}</td>
+    </tr>`;
+  }).join('');
+
+  const caps = G_SIM.hilink_capabilities || [];
+  document.getElementById('sim-caps').innerHTML = caps.map(c => {
+    const cls = c.status === 'SUPPORTED' ? 'pill-PASS' : c.status.includes('100002') ? 'pill-MEDIUM' : 'pill-FAIL';
+    return `<tr>
+      <td><strong>${esc(c.feature)}</strong></td>
+      <td class="mono">${esc(c.endpoint)}</td>
+      <td class="mono muted">${esc(c.webui_flag)}</td>
+      <td><span class="pill ${cls}">${esc(c.status)}</span></td>
+      <td class="muted">${esc(c.detail)}</td>
+    </tr>`;
+  }).join('');
+
+  const tiers = G_SIM.reverse_engineering_tiers || [];
+  document.getElementById('sim-tiers').innerHTML = tiers.map(t => `
+    <div class="card tier-card">
+      <h2>${esc(t.tier)}</h2>
+      <div class="mono muted" style="margin-bottom:8px">${esc(t.access)}</div>
+      <strong>Capabilities</strong>
+      <ul>${(t.what_you_can_do || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="muted" style="font-size:12px"><strong>Boundary:</strong> ${esc(t.limits)}</div>
+    </div>`).join('');
+}
+
+async function refreshAll() {
+  try {
+    const [st, hi, cy] = await Promise.all([
+      fetch('/api/state', {cache:'no-store'}).then(r => r.json()),
+      fetch('/api/history?limit=120', {cache:'no-store'}).then(r => r.json()),
+      fetch('/api/cyber', {cache:'no-store'}).then(r => r.json()),
+    ]);
+    G_STATE = st;
+    G_HISTORY = hi.points || [];
+    G_CYBER = cy;
+    renderOverview();
+    renderCharts();
+    renderBlue();
+    renderRed();
+    renderCyber();
+  } catch (e) {
+    document.getElementById('hdr-meta').textContent = 'fetch error: ' + e;
+  }
+}
+
+refreshAll();
+loadHost();
+loadSms();
+loadSim();
+setInterval(refreshAll, 5000);
+</script>
+</body>
+</html>
